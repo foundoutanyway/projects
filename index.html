@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the book on the table, the light you left on</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+nav{position:fixed;left:0;right:0;bottom:54%;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.600vh,28px);padding:0 16px;text-align:center}
+a,button{font-family:"Yu Mincho Light","Yu Mincho",YuMincho,"Hiragino Mincho ProN",Georgia,serif;font-weight:300}
+a{font-size:clamp(23px,4.200vw,50px);line-height:1.2;letter-spacing:.1em;color:#e4e6e6;text-decoration:none;transition:color .5s;white-space:nowrap}
+a svg{display:block;height:1.200em;overflow:visible;fill:currentColor}
+button{position:fixed;left:50%;bottom:clamp(16px,4vh,38px);transform:translateX(-50%);background:none;border:0;padding:10px 16px;font-size:15px;letter-spacing:.14em;color:#8d959b;cursor:pointer;transition:color .4s} button:hover{color:#ffcf8f} button:focus-visible{outline:1px solid #8d959b}
+a svg path{stroke:currentColor;stroke-width:0;stroke-linecap:round}
+a:focus-visible{outline:1px solid #8d959b;outline-offset:.35em}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<nav>
+  <a id="book" href="the-book-on-the-table/">the book on the table</a>
+  <a id="cd" href="the-light-you-left-on/">the light you left on</a>
+</nav>
+<button id="snd" aria-pressed="false">hear the rain</button>
+<script src="letters.js"></script>
+<script>
+const SH=typeof WORDS==='undefined'?null:WORDS; if(SH) document.querySelectorAll('a').forEach((a,i)=>{ a.setAttribute('aria-label',a.textContent); a.innerHTML='<svg viewBox="0 -880 '+SH[i].w+' 1200" aria-hidden="true">'+SH[i].l.map(d=>'<path pathLength="1" d="'+d+'"/>').join('')+'</svg>' });
+{ const b=document.getElementById('snd'); let ac,g,on=false,ready; b.onclick=async()=>{ on=!on; b.textContent=on?'hush':'hear the rain'; b.setAttribute('aria-pressed',on);
+  if(!ready) ready=(async()=>{ ac=new (window.AudioContext||window.webkitAudioContext)(); g=ac.createGain(); g.gain.value=0; g.connect(ac.destination); const s=ac.createBufferSource(); s.buffer=await ac.decodeAudioData(await (await fetch('rain-sound.mp3')).arrayBuffer()); s.loop=true; s.loopStart=.1; s.loopEnd=24.1; s.connect(g); s.start(0,.1) })();
+  try{ await ready }catch(e){ b.hidden=true; return } if(on) ac.resume(); g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(on?.30:0,ac.currentTime,on?1.300:.35) };
+  document.addEventListener('visibilitychange',()=>{ if(ac) document.hidden?ac.suspend():on&&ac.resume() }) }
+</script>
+<script>
+if(/^(localhost|127\.)/.test(location.hostname)){ document.getElementById('cd').href='http://localhost:8797/'; document.getElementById('book').href='https://foundoutanyway.github.io/projects/the-book-on-the-table/' }
+
+const c=document.getElementById('c'), gl=c.getContext('webgl',{antialias:false,alpha:false}), L=[...document.querySelectorAll('a')], still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const t=document.createElement('canvas'), x=t.getContext('2d'); let W,H,R;
+const Q=SH?SH.map((o,i)=>o.l.map((d,j)=>({p:new Path2D(d),e:L[i].querySelectorAll('path')[j],a:1,s:1,k:0,w:0,gone:false}))):null; let dim=1, glow=0;
+const tint=(w,b)=>'rgb('+[b+(255-b)*w,b+2+(207-b-2)*w,b+2+(143-b-2)*w].map(Math.round)+')';
+function words(){ x.setTransform(1,0,0,1,0,0); x.fillStyle='#000'; x.fillRect(0,0,t.width,t.height); x.scale(R,R); x.textBaseline='alphabetic'; x.textAlign='center';
+  L.forEach((a,i)=>{ const s=getComputedStyle(a), b=a.getBoundingClientRect(), k=0; if(SH){ const v=a.firstChild.getBoundingClientRect(), z=v.height/1200; x.save(); x.translate(v.left+(v.width-SH[i].w*z)/2,v.top+880*z); x.scale(z,z); x.lineWidth=16;
+      for(const q of Q[i]){ x.globalAlpha=i?1:.45+.55*dim; x.fillStyle=x.strokeStyle=tint(q.w,242); x.fill(q.p); x.stroke(q.p) } x.restore(); return } x.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily; if('letterSpacing' in x) x.letterSpacing=s.letterSpacing; const m=x.measureText(a.textContent), A=m.fontBoundingBoxAscent||parseFloat(s.fontSize)*.8, D=m.fontBoundingBoxDescent||parseFloat(s.fontSize)*.25;
+    x.fillStyle='rgb('+[217+38*k,220-13*k,221-78*k].map(Math.round)+')'; x.fillText(a.textContent,b.left+b.width/2,b.top+b.height/2+(A-D)/2) });
+  if(gl) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,t) }
+if(gl){
+  const V='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}', F=`precision highp float; uniform vec2 S; uniform float T,E,G; uniform sampler2D X;
+  float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+  float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+  vec2 rings(vec2 q,float sc,float rate){ vec2 g=vec2(0.); q*=sc; vec2 b=floor(q);
+    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 k=b+vec2(float(i),float(j)); float s=h(k+7.1), u=T*rate+s*9., a=fract(u), y=floor(u); vec2 o=k+.18+.64*vec2(h(k+y*1.7+3.),h(k+y*2.3+11.)); if(h(k+y*3.1)>.62) continue;
+      vec2 d=q-o; float l=length(d)+1e-4, r=a*1.25, w=(l-r)*30.; g+=d/l*sin(w)*exp(-abs(l-r)*9.)*pow(1.-a,1.7)*smoothstep(0.,.05,a); } return g; }
+  void main(){ vec2 uv=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y)/S; if(uv.y<E){ gl_FragColor=vec4(0.,0.,0.,1.); return; }
+    float v=(uv.y-E)/(1.-E), z=1./(v*1.7+.30), as=S.x/S.y; vec2 q=vec2((uv.x-.5)*as*z*1.5,z*2.6);
+    vec2 g=rings(q,1.45,.40)+.75*rings(q+31.7,2.3,.52)+.5*rings(q+77.3,3.6,.66);
+    vec2 slow=vec2(n(q*2.+T*.18),n(q*2.3-T*.15))-.5;
+    float e=length(vec2((uv.x-.5)*as/(.52+.30*as),(v-.36)/.62)), m=1.-smoothstep(.80,.93,e+.34*(n(vec2(uv.x*as*3.2,v*3.6)+4.)-.5)+.10*(n(vec2(uv.x*as*11.,v*14.))-.5));
+    vec2 off=(g*vec2(.007,.013)+slow*vec2(.003,.007))*(.45+v);
+    vec2 s=vec2(uv.x+off.x,2.*E-uv.y+off.y); vec3 w=texture2D(X,s).rgb; w=mix(w,(texture2D(X,s+vec2(0.,.0014+.005*v)).rgb+texture2D(X,s-vec2(0.,.0014+.005*v)).rgb)*.5,.45);
+    float up=g.y+.35*g.x, sh=pow(clamp(up,0.,1.),1.5)*.62+pow(clamp(-up,0.,1.),2.)*.16; vec3 sky=vec3(.56,.66,.78);
+    float in1=smoothstep(0.,.16,v), lamp=G*exp(-pow((uv.x-.5)*as*1.8,2.))*exp(-v*2.4); vec3 warm=vec3(1.,.68,.34); sky=mix(sky,warm,clamp(lamp*1.5,0.,1.));
+    vec3 col=warm*lamp*(.075+.55*sh)*(.35+.65*in1)+w*(.70-.34*v)+sky*sh*(.16+.84*in1)*(1.-.35*v)+sky*in1*(.020+.030*(n(q*.9+vec2(0.,T*.03))));
+    float gr=n(uv*S*.55)*n(uv*S*.21); vec3 road=vec3(.020,.022,.025)*gr*1.6*(1.-.4*v)*smoothstep(0.,.10,v);
+    gl_FragColor=vec4(mix(road,col,m),1.); }`;
+  const mk=(k,s)=>{ const o=gl.createShader(k); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o }, P=gl.createProgram(); gl.attachShader(P,mk(gl.VERTEX_SHADER,V)); gl.attachShader(P,mk(gl.FRAGMENT_SHADER,F)); gl.linkProgram(P); gl.useProgram(P);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P,0,'p'); gl.vertexAttribPointer(gl.getAttribLocation(P,'p'),2,gl.FLOAT,false,0,0);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture()); for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,a,b);
+  const U=k=>gl.getUniformLocation(P,k), uS=U('S'), uT=U('T'), uE=U('E'), uG=U('G');
+  function size(){ W=innerWidth; H=innerHeight; R=Math.min(devicePixelRatio||1,1.5); c.width=t.width=W*R; c.height=t.height=H*R; gl.viewport(0,0,c.width,c.height); words(); draw(performance.now()) }
+  function draw(ms){ const b=L[1].getBoundingClientRect(); gl.uniform2f(uS,c.width,c.height); gl.uniform1f(uT,ms/1000+40.); gl.uniform1f(uE,(b.bottom+H*.012)/H); gl.uniform1f(uG,glow); gl.drawArrays(gl.TRIANGLES,0,3) }
+  const on=[0,0], WRITE=2200, now=()=>performance.now(); let book=-1, lamp=-1, last=0, moving=true;
+  if(matchMedia('(hover:none),(pointer:coarse)').matches){ if(!still) setTimeout(()=>{ book=now(); moving=true },1600); setTimeout(()=>{ lamp=now(); moving=true },still?1600:7000) }
+  else L.forEach((a,i)=>{ a.onmouseenter=a.onfocus=()=>{ if(on[i]) return; on[i]=1; moving=true; if(!i&&book<0) book=now(); if(i&&lamp<0) lamp=now() }; a.onmouseleave=a.onblur=()=>{ on[i]=0; moving=true; if(!i&&book>=0&&now()-book<WRITE) book=now()-WRITE } });
+  const near=(v,to,dt,tau)=>{ const n=v+(to-v)*(1-Math.exp(-dt/tau)); return Math.abs(n-to)<.003?to:n };
+  function act(ms){ const dt=Math.min(.1,(ms-last)/1000); let busy=false; const set=(o,k,v)=>{ if(o[k]!==v){ o[k]=v; busy=true } };
+    if(book>=0){ const t=ms-book; Q[0].forEach((q,j)=>{ if(t<WRITE&&t>j*48) q.gone=true; const u=(t-WRITE-j*92)/430; if(q.gone&&u>=0){ q.gone=false; q.s=0; q.k=1 } if(q.s<1) set(q,'s',Math.min(1,Math.max(q.s,u))) }); if(t>WRITE+17*92+900) book=-1; busy=true }
+    Q[0].forEach(q=>{ set(q,'a',still?1:near(q.a,q.gone||q.s<.55?0:1,dt,q.gone?.26:.20)); if(q.s>=1) set(q,'k',near(q.k,0,dt,.22)) });
+    if(lamp>=0){ const t=(ms-lamp)/1000; Q[1].forEach((q,j)=>{ const u=t-j*.055, f=Math.sin((Math.floor(u*24)+j*7)*12.9898)*43758.5453; set(q,'w',u<0?0:still||u>.62?1:(f-Math.floor(f)>.42?.95:.12)*Math.min(1,u*4)) }) }
+    const d=near(dim,on[1]?.20:1,dt,.32); if(d!==dim){ dim=d; busy=true } const g=near(glow,lamp>=0?Q[1].reduce((s,q)=>s+q.w,0)/17*(on[1]?1:.72):0,dt,.16); if(g!==glow){ glow=g; busy=true }
+    if(busy){ Q.forEach((l,i)=>l.forEach(q=>{ const z=q.e.style, m=i?1:dim; z.fill=z.stroke=tint(q.w,228); z.fillOpacity=q.a*m; z.strokeOpacity=q.k*m; z.strokeWidth=q.k?13:0; z.strokeDasharray=q.s<1?q.s+' 2':'none' })); L[1].style.filter=glow>.01?'drop-shadow(0 0 '+(.34*glow).toFixed(3)+'em rgba(255,176,88,'+(.62*glow).toFixed(3)+'))':'' } return busy }
+  function frame(ms){ let ch=false; if(SH&&moving){ ch=act(ms); if(ch) words(); else if(book<0&&lamp<0||lamp>=0&&ms-lamp>2500&&book<0) moving=false } last=ms; if(!still||ch) draw(still?0:ms); requestAnimationFrame(frame) }
+  addEventListener('resize',size); size(); (document.fonts?document.fonts.ready:Promise.resolve()).then(size); requestAnimationFrame(frame) }
+</script>
+</body>
+</html>
