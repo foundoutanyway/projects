@@ -1,0 +1,23 @@
+const PHOTOS=[
+[['drift','aisle nine','The dairy corner, just before midnight. The tea didn\'t spill.','A blond man in an orange puffer drifts a shopping cart sideways around a supermarket corner, sliding on one sock. A man in a black coat times him with a stopwatch, and a pigeon with a clipboard stands on the finish line, facing the other way.']],
+[['three-in-the-morning','aisle nine','Three in the morning. He fits in it, sort of.','A man in a long black coat pushes a blond man folded up in a shopping cart down an empty supermarket aisle. A pigeon in a scarf walks beside them with a briefcase.'],
+['extremely-cool','the walk','They went home and got changed. They have plenty of time.','A man with his coat collar up walks out of the fog along a harbor at night. Behind him a blond man in a cream sweater laughs and pushes a shopping cart with a pigeon and a cello case in it.'],
+['the-party','the party','The boat is right there. It is RIGHT THERE.','A crowd on a quay at night claps and cheers at a pigeon on a crate. Behind them a big ferry is lit up, with its gangway down and nobody on it.'],
+['the-dock','the dock','Everybody has run out of things to say.','Two men play the cello and the violin at the end of a foggy dock under one lamp. The pigeon sits with his back to us, looking at the water.'],
+['the-boat','that was the boat','Somebody was on time.','Seen from the back of a ferry at dawn: a glass hand and a paper hand on the rail, and three small figures on a dock far behind. One of them is waving.'],
+['the-bad-wheel','the bad wheel','They went home again.','Two men take a shopping cart with a pigeon in it up a steep wet street at dawn. One of its wheels is rolling away down the hill.']],
+[['aisle-nine','aisle nine','As fast as they possibly can. He does not blink.','Five players in the middle of a very fast piece, with sheets of paper flying everywhere. The pigeon who conducts them stands perfectly still.'],
+['music-box','write me down','It forgets the tune, and starts again.','Four players and a pigeon lean in close around a tiny music box held in two paper hands.'],
+['waltz','two boats a day','Glass and paper, very carefully.','A person made of glass and a person made of paper waltz together. Two men play for them, and the pigeon conducts.'],
+['he-walks','HE WALKS!','They offer him the entire sky.','Two men blow a trombone and a trumpet, and two more players hold up cardboard clouds, while the pigeon walks past with his briefcase.'],
+['no-notes','NO NOTES!','Please have your form ready.','Four players wait in line with their papers. The pigeon stands on a desk with a rubber stamp.'],
+['tango','four strings','Technically a tango.','A cellist and a violinist play at each other, bows nearly crossed. The pigeon stands between them and looks at us.'],
+['tea','tea for three (and more)','Three cups. Somebody counted.','Two men sit on the edge of a stage, looking away from each other, while one passes the other a small white jug. The pigeon sits between them with a cup of tea.'],
+['ting','back in a minute','Ting.','A person made of paper has just played one note on a triangle, and the others have turned around to look.'],
+['humming','humming','He has no idea anybody\'s listening.','A blond man in rolled sleeves carries a chair across an empty stage, humming, seen from a doorway.']],
+[['midnight','midnight','It\'s exactly right.','Everybody is standing and playing, and the audience is on its feet. A person made of glass lowers the arm with the watch on it. The pigeon has closed his eyes.'],
+['glove','the glove','One comes back for it.','An old hand picks up one gray wool glove from the floor of an empty stage. Far behind, a man is stacking chairs.'],
+['bread','the bread','No form.','The pigeon, seen from behind, stands facing a wall in a tiny tailcoat, holding a piece of bread. A gray wool glove lies on the floor behind him.'],
+['in-a-minute','the other glove','“Be back in a minute.”','Seen from a doorway: a tall young blond man far down a hallway, with a chair under his arm, looks at us and holds up one finger. A gray wool glove lies on the floor between us. The pigeon still faces the wall.'],
+['other-glove','a minute','“That was fast.”','Seen through somebody\'s eyes: a young blond man bends down, smiling, and holds out one gray wool glove. An old hand comes up to take it. Far behind him the pigeon still faces the wall.']]
+];

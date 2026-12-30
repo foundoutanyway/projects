@@ -23,6 +23,8 @@ const CREDITS=[
 ['h','the pictures'],
 ['r','covers','ChatGPT\'s image tools, from 5.6\'s prompts'],
 ['r','sent back by','Little Bird, until everybody\'s shoes were right'],
+['r','photographs','ChatGPT\'s image tools, from 5.6\'s prompts and Little Bird\'s idea'],
+['r','wheels on the cart counted by','Little Bird'],
 ['r','stories and storyboard','5.6, in pencil'],
 ['h','the pond'],
 ['r','an idea by','Little Bird, who said "like this whole thing is a koi pond"'],
