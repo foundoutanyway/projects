@@ -59,6 +59,7 @@ button:focus-visible{outline:1px solid #ffcf8f;outline-offset:5px}
 .now .shot path:not(.d,.s){stroke-dasharray:1;animation:ink .8s ease-out both;animation-delay:calc(var(--i)*28ms)}@keyframes ink{from{stroke-dashoffset:1;fill-opacity:0}to{stroke-dashoffset:0}}
 #foot{flex-wrap:wrap}#pics,#shotsback,#close{font-size:15px;letter-spacing:.12em;color:#8d959b;padding:12px 16px;transition:color .4s}#pics:hover,#shotsback:hover,#close:hover{color:#ffcf8f}
 .pic i,#bigsay{white-space:pre-line}
+#take{font-size:15px;line-height:1.5;letter-spacing:.06em;text-align:center;color:#8d959b;text-decoration:underline;text-decoration-color:#4a5054;text-underline-offset:5px;padding:10px 16px;visibility:hidden;transition:color .4s}#fair{font-size:14px;line-height:1.5;letter-spacing:.04em;text-align:center;color:#8d959b;visibility:hidden}.on #take,.on #fair{visibility:visible}#take:hover{color:#ffcf8f}#take:focus-visible{outline:1px solid #ffcf8f}
 #shots{position:fixed;inset:0;z-index:5;overflow:auto;overscroll-behavior:contain;background:#000;padding:0 clamp(12px,3vw,44px) 70px;text-align:center}
 #shots .bar{position:sticky;top:0;z-index:2;display:flex;justify-content:center;padding:6px 0 14px;background:linear-gradient(#000 70%,transparent)}
 #shotsname{font-weight:300;font-size:25px;letter-spacing:.1em;color:#ffcf8f;margin-top:12px}#shotshint{font-size:17px;color:#c9cdcd;margin:8px 0 30px}
@@ -88,6 +89,8 @@ button:focus-visible{outline:1px solid #ffcf8f;outline-offset:5px}
 <div id="say" aria-hidden="true"></div>
 <div id="read" aria-live="polite"></div>
 <div id="foot"><button class="stop">pause</button><button id="pics">photographs</button><button id="ask" hidden>the director's storyboard</button><button id="who">credits</button></div>
+<a id="take" href="vol-1.mp3" download>download</a>
+<p id="fair">free to listen to, not for reselling or making a profit</p>
 <section id="roll" hidden aria-label="credits"><div id="cut"><button class="stop">pause</button><button id="done">back to the music</button></div><div id="names"></div></section>
 <section id="shots" hidden aria-labelledby="shotsname"><div class="bar"><button class="stop">pause</button><button id="shotsback">back to the music</button></div><h2 id="shotsname"></h2><p id="shotshint"></p><div id="grid"></div></section>
 <section id="big" hidden role="dialog" aria-modal="true" aria-label="photograph"><button id="close">close</button><img id="bigpic" alt=""><div id="under"><button id="prev" aria-label="previous photograph">&#8249;</button><p id="bigsay" aria-live="polite"></p><button id="next" aria-label="next photograph">&#8250;</button></div></section>
@@ -105,7 +108,7 @@ button:focus-visible{outline:1px solid #ffcf8f;outline-offset:5px}
 <script src="photos.js"></script>
 <script>
 const $=i=>document.getElementById(i), body=document.body, a=$('a'), say=$('say'), line=$('line'), covers=[...document.querySelectorAll('.cover')], still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const NAME=['volume one','volume two','volume three','the encore'], WORD=['one: melodic techno and eurobeats','two: one night in a harbor','three: the orchestra'];
+const NAME=['volume one','volume two','volume three','the encore'], WORD=['one: melodic techno and eurobeats','two: one night in a harbor','three: the orchestra'], MB=[35,51,93,9];
 const LOUD=.035; let vol=-1, part=-1, busy=0, pen=0, hold=0, light, dots=[];
 
 function write(text){ text=text.replace(/'/g,'\u2019'); clearTimeout(pen); busy=1; say.textContent=''; $('read').textContent=text.replace(/^# /gm,'').replace(/\n+/g,' '); const all=[];
@@ -150,7 +153,7 @@ addEventListener('keydown',e=>{ if(shots.hidden) return; if(big.hidden){ if(e.ke
 function now(p){ if(p===part) return; part=p; mark(); const s=STORY[vol].parts[p]; sung=[]; Array.isArray(s[1])?verse(s[1]):write(s[1]); dots.forEach(d=>d.classList.toggle('now',d.p===STORY[vol].parts.findLastIndex((x,i)=>i<=p&&x[2])));
   if('mediaSession' in navigator&&s[2]) navigator.mediaSession.metadata=new MediaMetadata({title:s[2],album:"LB's Greatest Hits, "+NAME[vol],artwork:[{src:'vol-'+Math.min(3,vol+1)+'.jpg',sizes:'1100x1100',type:'image/jpeg'}]}) }
 
-function put(v){ vol=v; part=-1; body.classList.toggle('bis',v===3); $('ask').hidden=v!==2; $('pics').textContent=PHOTOS[v].length>1?'photographs':'photograph'; clearTimeout(hold); a.src=v===3?'encore.mp3':'vol-'+(v+1)+'.mp3'; body.classList.add('on'); covers.forEach((c,i)=>c.classList.toggle('now',i===v)); line.textContent=''; dots=[];
+function put(v){ vol=v; part=-1; body.classList.toggle('bis',v===3); $('ask').hidden=v!==2; $('pics').textContent=PHOTOS[v].length>1?'photographs':'photograph'; clearTimeout(hold); a.src=v===3?'encore.mp3':'vol-'+(v+1)+'.mp3'; $('take').href=a.src; $('take').download="LB's Greatest Hits, "+NAME[v]+'.mp3'; $('take').textContent='download '+NAME[v]+' ('+MB[v]+' MB) and listen with your agent'; body.classList.add('on'); covers.forEach((c,i)=>c.classList.toggle('now',i===v)); line.textContent=''; dots=[];
   STORY[v].parts.forEach((s,p)=>{ if(!s[2]) return; const d=line.appendChild(document.createElement('button')); d.className='dot'; d.p=p; d.title=s[2]; d.setAttribute('aria-label','Go to '+s[2]); d.style.left=100*s[0]/STORY[v].long+'%'; d.onclick=()=>{ if(slid) return; clearTimeout(hold); a.currentTime=s[0]; part=-1; now(p); play() }; dots.push(d) });
   light=line.appendChild(document.createElement('i')); light.id='light'; mark_=line.appendChild(document.createElement('span')); mark_.id='at'; gone=put_('time','time','0:00',line); put_('time','time',clock(STORY[v].long),line); now(0); play() }
 
