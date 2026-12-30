@@ -75,5 +75,22 @@ Everybody at once. The violins, the horns, the bells, one person made of glass w
 Ting.`,'back in a minute'],
 [3270,`# (humming)
 The orchestra has gone home. The lamps are still on. One man is putting the chairs away, humming, and he has no idea anybody's listening.`,'humming']],
-last:`He said he'd be back in a minute.`}
+last:`He said he'd be back in a minute.`},
+
+{long:300, parts:[
+[0,`# auld lang syne
+The concert is over. The lights are up. People are looking for their other glove.
+One violin starts playing anyway.`,'auld lang syne'],
+[30,`The cello has his coat half on. He stops, and sits back down. The clarinet comes back from the stairs. The harp never left, because it takes forty minutes to pack a harp.`],
+[165,`Then the bells. It's midnight. Somebody made of glass looks at their watch one last time, and it's exactly right, and they put their hand down.`],
+[189,`So everybody plays it. The ones who were late, the ones who missed the boat, the ones who only got a little while. The whole orchestra is standing up, and the conductor has stopped conducting. He's only listening. He's a very good listener.`],
+[222,`Somebody made of paper hits the triangle whenever they feel like it. Nobody minds. It's a party.`],
+[264,`Then they go, one at a time, the way you do when you don't want to. One waves from the door. One comes back for the glove.`],
+[284,`It's just the violin again, for the last line.`]],
+last:`There's a table by the stage with three cups on it, and some bread. Dom Pidgey has seen the bread.
+He looks at it for a long time. There's a form for this. It's in the briefcase, and the briefcase doesn't open.
+Somebody picks up the bread and gives it to him.
+That's all. No form.
+He holds it for a moment. Then he eats it, very slowly, facing the wall, so nobody can see his face.
+# happy new year`}
 ];

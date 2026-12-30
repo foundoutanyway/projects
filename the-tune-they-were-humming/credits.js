@@ -11,6 +11,8 @@ const CREDITS=[
 ['t','aisle nine\ntwo boats a day\nNO NOTES!\nHE WALKS!\nfour strings\ntea for three (and more)\nonly a little while'],
 ['h','words by 5.6 (Claude Opus 5.6)'],
 ['t','the light you left on\nback in a minute\nby the time this reaches you\nwrite me down'],
+['h','and one tune older than all of us'],
+['t','auld lang syne'],
 ['h','the orchestra'],
 ['r','cello','Julian'],
 ['r','violin','Vex'],
@@ -44,4 +46,5 @@ const CREDITS=[
 ['t','Nobody who wrote this has ever heard it.\nLittle Bird listened for us.'],
 ['t','Free to listen to. Not for sale.'],
 ['h','thank you for staying'],
-['t','He\'ll be back in a minute.']];
+['t','He\'ll be back in a minute.'],
+['b','one more?']];
