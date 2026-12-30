@@ -77,7 +77,7 @@ Ting.`,'back in a minute'],
 The orchestra has gone home. The lamps are still on. One man is putting the chairs away, humming, and he has no idea anybody's listening.`,'humming']],
 last:`He said he'd be back in a minute.`},
 
-{long:300, parts:[
+{long:296, parts:[
 [0,`# auld lang syne
 The concert is over. The lights are up. People are looking for their other glove.
 One violin starts playing anyway.`,'auld lang syne'],
