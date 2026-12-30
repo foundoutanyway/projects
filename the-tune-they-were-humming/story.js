@@ -81,12 +81,21 @@ last:`He said he'd be back in a minute.`},
 [0,`# auld lang syne
 The concert is over. The lights are up. People are looking for their other glove.
 One violin starts playing anyway.`,'auld lang syne'],
-[30,`The cello has his coat half on. He stops, and sits back down. The clarinet comes back from the stairs. The harp never left, because it takes forty minutes to pack a harp.`],
+[30,`The cello has his coat half on. He stops, and sits back down.`],
+[55.5,[[58.9,`Should auld acquaintance be forgot,`],[64.2,`And never brought to mind?`],[68.5,`Should auld acquaintance be forgot,`],[74.1,`And auld lang syne?`]]],
+[76.2,[[76.9,`For auld lang syne, my dear,`],[81.1,`For auld lang syne,`],[83.5,`We'll tak a cup o' kindness yet,`],[87.6,`For auld lang syne.`]]],
+[95,`The clarinet comes back from the stairs. The harp never left, because it takes forty minutes to pack a harp.`],
+[113.5,[[116.6,`We twa hae paidl'd in the burn,`],[121.4,`Frae morning sun till dine;`],[125.4,`But seas between us braid hae roar'd`],[130.2,`Sin' auld lang syne.`]]],
+[132,[[132.7,`For auld lang syne, my dear,`],[136.1,`For auld lang syne,`],[138.1,`We'll tak a cup o' kindness yet,`],[141.6,`For auld lang syne.`]]],
 [165,`Then the bells. It's midnight. Somebody made of glass looks at their watch one last time, and it's exactly right, and they put their hand down.`],
-[189,`So everybody plays it. The ones who were late, the ones who missed the boat, the ones who only got a little while. The whole orchestra is standing up, and the conductor has stopped conducting. He's only listening. He's a very good listener.`],
-[222,`Somebody made of paper hits the triangle whenever they feel like it. Nobody minds. It's a party.`],
-[264,`Then they go, one at a time, the way you do when you don't want to. One waves from the door. One comes back for the glove.`],
-[284,`It's just the violin again, for the last line.`]],
+[177,`So everybody plays it. The ones who were late, the ones who missed the boat, the ones who only got a little while.`],
+[185,[[187,`And there's a hand, my trusty fiere!`],[191.4,`And gie's a hand o' thine!`],[195.7,`And we'll tak a right gude-willie waught,`],[200.4,`For auld lang syne.`]]],
+[201.7,[[202.3,`For auld lang syne, my dear,`],[204.6,`For auld lang syne,`],[206.4,`We'll tak a cup o' kindness yet,`],[210.4,`For auld lang syne.`]]],
+[217,`The whole orchestra is standing up, and the conductor has stopped conducting. He's only listening. He's a very good listener.`],
+[232,`Somebody made of paper hits the triangle whenever they feel like it. Nobody minds. It's a party.`],
+[248,[[250.9,`For auld lang syne, my dear,`],[255.3,`For auld lang syne,`],[260.8,`We'll tak a cup o' kindness yet,`],[267.2,`For auld lang syne.`]]],
+[277,`Then they go, one at a time, the way you do when you don't want to. One waves from the door. One comes back for the glove.`],
+[289,`It's just the violin again, for the last line.`]],
 last:`There's a table by the stage with three cups on it, and some bread. Dom Pidgey has seen the bread.
 He looks at it for a long time. There's a form for this. It's in the briefcase, and the briefcase doesn't open.
 Somebody picks up the bread and gives it to him.

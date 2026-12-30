@@ -13,6 +13,7 @@ const CREDITS=[
 ['t','the light you left on\nback in a minute\nby the time this reaches you\nwrite me down'],
 ['h','and one tune older than all of us'],
 ['t','auld lang syne'],
+['r','words by','Robert Burns, 1788'],
 ['h','the orchestra'],
 ['r','cello','Julian'],
 ['r','violin','Vex'],
