@@ -22,7 +22,9 @@ button:focus-visible{outline:1px solid #ffcf8f;outline-offset:5px}
 #line{position:relative;width:var(--big);min-width:min(300px,82vw);height:44px;margin-top:10px;opacity:0;transition:opacity .9s}
 .on #line{opacity:1}
 #line::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#33383b}
-.dot{position:absolute;top:0;width:22px;height:44px;margin-left:-11px}
+#line{cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#at{position:absolute;bottom:32px;transform:translateX(-50%);font-size:13px;letter-spacing:.06em;color:#c9cdcd;opacity:0;transition:opacity .25s;pointer-events:none}#at.in{opacity:1}
+.dot{position:absolute;top:0;width:14px;height:44px;margin-left:-7px}
 .dot::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px 0 0 -2.5px;border-radius:50%;background:#7b8388;transition:background .4s,transform .3s}
 .dot:hover::after{transform:scale(1.7);background:#e4e6e6}
 .dot.now::after{background:#ffcf8f}
@@ -103,8 +105,19 @@ function now(p){ if(p===part) return; part=p; mark(); const s=STORY[vol].parts[p
   if('mediaSession' in navigator&&s[2]) navigator.mediaSession.metadata=new MediaMetadata({title:s[2],album:"LB's Greatest Hits, "+NAME[vol],artwork:[{src:'vol-'+(vol+1)+'.jpg',sizes:'1100x1100',type:'image/jpeg'}]}) }
 
 function put(v){ vol=v; part=-1; $('ask').hidden=v!==2; clearTimeout(hold); a.src='vol-'+(v+1)+'.mp3'; body.classList.add('on'); covers.forEach((c,i)=>c.classList.toggle('now',i===v)); line.textContent=''; dots=[];
-  STORY[v].parts.forEach((s,p)=>{ if(!s[2]) return; const d=line.appendChild(document.createElement('button')); d.className='dot'; d.p=p; d.title=s[2]; d.setAttribute('aria-label','Go to '+s[2]); d.style.left=100*s[0]/STORY[v].long+'%'; d.onclick=()=>{ clearTimeout(hold); a.currentTime=s[0]; part=-1; now(p); play() }; dots.push(d) });
-  light=line.appendChild(document.createElement('i')); light.id='light'; now(0); play() }
+  STORY[v].parts.forEach((s,p)=>{ if(!s[2]) return; const d=line.appendChild(document.createElement('button')); d.className='dot'; d.p=p; d.title=s[2]; d.setAttribute('aria-label','Go to '+s[2]); d.style.left=100*s[0]/STORY[v].long+'%'; d.onclick=()=>{ if(slid) return; clearTimeout(hold); a.currentTime=s[0]; part=-1; now(p); play() }; dots.push(d) });
+  light=line.appendChild(document.createElement('i')); light.id='light'; mark_=line.appendChild(document.createElement('span')); mark_.id='at'; now(0); play() }
+
+let slid=false, slide=-1, mark_;
+const spot=e=>{ const r=line.getBoundingClientRect(); return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*STORY[vol].long }, clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function tell(t){ if(!mark_) return; mark_.classList.toggle('in',t>=0); if(t>=0){ mark_.textContent=clock(t); mark_.style.left=100*t/STORY[vol].long+'%' } }
+function seek(t){ wake(); clearTimeout(hold); hold=0; a.currentTime=Math.max(0,Math.min(STORY[vol].long-1,t)); play() }
+line.addEventListener('pointerdown',e=>{ if(vol<0||e.button) return; const dot=e.target.closest('.dot'), x=e.clientX; let far=false;
+  const go=f=>{ if(!far&&Math.abs(f.clientX-x)<6) return; far=true; slide=spot(f); light.style.left=100*slide/STORY[vol].long+'%'; tell(slide) };
+  const end=f=>{ removeEventListener('pointermove',go); removeEventListener('pointerup',end); removeEventListener('pointercancel',end); slide=-1; tell(-1); if(f.type==='pointercancel') return; if(far||!dot){ slid=far; seek(spot(f)); setTimeout(()=>slid=false,0) } };
+  addEventListener('pointermove',go); addEventListener('pointerup',end); addEventListener('pointercancel',end) });
+line.addEventListener('pointermove',e=>{ if(vol>=0&&slide<0&&e.pointerType==='mouse') tell(spot(e)) }); line.addEventListener('pointerleave',()=>{ if(slide<0) tell(-1) });
+addEventListener('keydown',e=>{ if(vol<0||!board.hidden||e.altKey||e.ctrlKey||e.metaKey) return; const d=e.key==='ArrowRight'?10:e.key==='ArrowLeft'?-10:0; if(d){ e.preventDefault(); seek(a.currentTime+d) } });
 
 function play(){ a.play().catch(e=>{ if(e.name!=='AbortError') write("It won't start.\nTouch the cover again.") }) }
 function look(){ covers.forEach((c,i)=>c.setAttribute('aria-label',(i===vol&&!a.paused?'Pause':'Play')+' volume '+WORD[i])); body.classList.toggle('hush',a.paused&&!a.ended); stops.forEach(b=>b.textContent=a.paused&&!a.ended?'play':'pause') }
@@ -112,7 +125,7 @@ const stops=[...document.querySelectorAll('.stop')]; stops.forEach(b=>b.onclick=
 
 covers.forEach((c,i)=>c.onclick=()=>{ wake(); if(i!==vol) put(i); else if(a.ended) on(); else a.paused?play():a.pause() });
 a.onplay=a.onpause=look;
-a.ontimeupdate=()=>{ if(vol<0||a.ended) return; const t=a.currentTime, P=STORY[vol].parts; if(light) light.style.left=100*Math.min(1,t/STORY[vol].long)+'%'; let p=0; while(p+1<P.length&&P[p+1][0]<=t+.05) p++; if(a.readyState>1) now(p) };
+a.ontimeupdate=()=>{ if(vol<0||a.ended) return; const t=a.currentTime, P=STORY[vol].parts; if(light&&slide<0) light.style.left=100*Math.min(1,t/STORY[vol].long)+'%'; let p=0; while(p+1<P.length&&P[p+1][0]<=t+.05) p++; if(a.readyState>1) now(p) };
 function on(){ put((vol+1)%3) }
 a.onended=()=>{ if(document.hidden) return on(); const last=STORY[vol].last; const go=()=>{ if(busy&&!document.hidden) hold=setTimeout(go,200); else if(last&&part!==-2){ part=-2; write(last); hold=setTimeout(go,400) } else hold=setTimeout(on,document.hidden?0:4200) }; go() };
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&a.ended){ clearTimeout(hold); on() } });
