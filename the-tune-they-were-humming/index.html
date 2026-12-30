@@ -37,7 +37,10 @@ button:focus-visible{outline:1px solid #ffcf8f;outline-offset:5px}
 #say span.in{opacity:1}
 #read{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #home{position:absolute;top:8px;left:8px;padding:12px 14px;font-size:14px;letter-spacing:.12em;color:#7b8388;text-decoration:none;transition:color .4s}#home:hover{color:#ffcf8f}#home:focus-visible{outline:1px solid #ffcf8f}
-#ask,#back,.stop{font-size:15px;letter-spacing:.12em;color:#8d959b;padding:12px 16px;transition:color .4s}#ask:hover,#back:hover,.stop:hover{color:#ffcf8f}.stop{min-width:6.500em;color:#c9cdcd}#foot{display:flex;justify-content:center;visibility:hidden}.on #foot{visibility:visible}[hidden]{display:none!important}
+#roll{position:fixed;inset:0;z-index:5;overflow:auto;overscroll-behavior:contain;background:#000}#cut{position:sticky;top:0;z-index:2;display:flex;justify-content:center;padding:6px 0 26px;background:linear-gradient(#000 45%,transparent)}
+#names{width:min(720px,100%);margin:0 auto;padding:62vh 18px 44vh;padding:62dvh 18px 44dvh;text-align:center;font-size:18px;line-height:1.6;color:#dfe2e2}#names h2{font-weight:300;font-size:22px;letter-spacing:.1em;color:#ffcf8f;margin:84px 0 20px}#names h2:first-child{margin-top:0;font-size:28px}#names p{white-space:pre-line;margin:16px 0}
+#names .as{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:9px 0;text-align:left}#names .as span:first-child{text-align:right;color:#858d92}
+#ask,#back,#who,#done,.stop{font-size:15px;letter-spacing:.12em;color:#8d959b;padding:12px 16px;transition:color .4s}#ask:hover,#back:hover,#who:hover,#done:hover,.stop:hover{color:#ffcf8f}.stop{min-width:6.500em;color:#c9cdcd}#foot{display:flex;justify-content:center;visibility:hidden}.on #foot{visibility:visible}[hidden]{display:none!important}
 #board{position:fixed;inset:0;z-index:5;overflow:auto;overscroll-behavior:contain;background:#0d0c0a;padding:0 clamp(14px,3vw,44px) 60px;color:#2a2723}
 #bar{position:sticky;top:0;z-index:2;display:flex;justify-content:center;padding:6px 0 10px;background:linear-gradient(#0d0c0a 70%,transparent)}
 #card{max-width:640px;margin:18px auto 46px;padding:30px clamp(20px,5vw,44px) 26px;background:#efe8d8;transform:rotate(-.7deg);box-shadow:0 10px 40px rgba(0,0,0,.6);font-size:17.500px;line-height:1.65}
@@ -67,7 +70,8 @@ button:focus-visible{outline:1px solid #ffcf8f;outline-offset:5px}
 <div id="line"></div>
 <div id="say" aria-hidden="true"></div>
 <div id="read" aria-live="polite"></div>
-<div id="foot"><button class="stop">pause</button><button id="ask" hidden>the director's storyboard</button></div>
+<div id="foot"><button class="stop">pause</button><button id="ask" hidden>the director's storyboard</button><button id="who">credits</button></div>
+<section id="roll" hidden aria-label="credits"><div id="cut"><button class="stop">pause</button><button id="done">back to the music</button></div><div id="names"></div></section>
 <section id="board" hidden aria-label="the director's storyboard">
   <div id="bar"><button class="stop">pause</button><button id="back">back to the music</button></div>
   <div id="card"></div>
@@ -78,6 +82,7 @@ button:focus-visible{outline:1px solid #ffcf8f;outline-offset:5px}
 <audio id="a" preload="none"></audio>
 <script src="story.js"></script>
 <script src="board.js"></script>
+<script src="credits.js"></script>
 <script>
 const $=i=>document.getElementById(i), body=document.body, a=$('a'), say=$('say'), line=$('line'), covers=[...document.querySelectorAll('.cover')], still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NAME=['volume one','volume two','volume three'], WORD=['one: melodic techno and eurobeats','two: one night in a harbor','three: the orchestra'];
@@ -98,6 +103,12 @@ const board=$('board'), curl=s=>s.replace(/'/g,'\u2019'), put_=(tag,cls,text,to)
     const b=li.appendChild(document.createElement('button')); b.className='shot'; b.setAttribute('aria-label','Hear '+name); b.innerHTML='<svg viewBox="0 0 320 180" aria-hidden="true"><g filter="url(#hand)">'+s+'</g></svg>'; b.querySelectorAll('path').forEach((e,j)=>e.style.setProperty('--i',Math.min(j,60))); b.onclick=()=>{ if(vol!==2) put(2); dots[i].click() };
     put_('p','cue',cue,li); const h=put_('h3','',name+' ',li); put_('i','',does,h); put_('p','why',why,li); panels.push(li) }) }
 function mark(){ panels.forEach((e,i)=>e.classList.toggle('now',vol===2&&i===part)) }
+const roll=$('roll'); let rolling=0, rest=0, was=0, at_=0;
+CREDITS.forEach(([k,x,y])=>{ const n=$('names'); if(k==='h') put_('h2','',x,n); else if(k==='t') put_('p','',x,n); else { const d=put_('div','as','',n); put_('span','',x,d); put_('span','',y,d) } });
+function reel(t){ if(roll.hidden) return; const dt=Math.min(.1,(t-was)/1000); was=t; if(t>rest){ if(Math.abs(roll.scrollTop-at_)>3) at_=roll.scrollTop; at_=Math.min(at_+dt*44,roll.scrollHeight-roll.clientHeight); roll.scrollTop=at_ } rolling=requestAnimationFrame(reel) }
+for(const e of ['wheel','touchstart','touchmove','pointerdown','keydown']) roll.addEventListener(e,()=>rest=performance.now()+3500,{passive:true});
+function wrap(){ roll.hidden=true; cancelAnimationFrame(rolling); body.style.overflow=''; $('who').focus() }
+$('who').onclick=()=>{ roll.hidden=false; body.style.overflow='hidden'; roll.scrollTop=at_=0; rest=0; was=performance.now(); $('done').focus({preventScroll:true}); if(still) roll.scrollTop=innerHeight*.5; else rolling=requestAnimationFrame(reel) }; $('done').onclick=wrap; addEventListener('keydown',e=>{ if(e.key==='Escape'&&!roll.hidden) wrap() });
 function shut(){ board.hidden=true; body.style.overflow=''; $('ask').focus() }
 $('ask').onclick=()=>{ board.hidden=false; body.style.overflow='hidden'; board.scrollTop=0; $('back').focus({preventScroll:true}) }; $('back').onclick=shut; addEventListener('keydown',e=>{ if(e.key==='Escape'&&!board.hidden) shut() });
 
@@ -117,7 +128,7 @@ line.addEventListener('pointerdown',e=>{ if(vol<0||e.button) return; const dot=e
   const end=f=>{ removeEventListener('pointermove',go); removeEventListener('pointerup',end); removeEventListener('pointercancel',end); slide=-1; tell(-1); if(f.type==='pointercancel') return; if(far||!dot){ slid=far; seek(spot(f)); setTimeout(()=>slid=false,0) } };
   addEventListener('pointermove',go); addEventListener('pointerup',end); addEventListener('pointercancel',end) });
 line.addEventListener('pointermove',e=>{ if(vol>=0&&slide<0&&e.pointerType==='mouse') tell(spot(e)) }); line.addEventListener('pointerleave',()=>{ if(slide<0) tell(-1) });
-addEventListener('keydown',e=>{ if(vol<0||!board.hidden||e.altKey||e.ctrlKey||e.metaKey) return; const d=e.key==='ArrowRight'?10:e.key==='ArrowLeft'?-10:0; if(d){ e.preventDefault(); seek(a.currentTime+d) } });
+addEventListener('keydown',e=>{ if(vol<0||!board.hidden||!roll.hidden||e.altKey||e.ctrlKey||e.metaKey) return; const d=e.key==='ArrowRight'?10:e.key==='ArrowLeft'?-10:0; if(d){ e.preventDefault(); seek(a.currentTime+d) } });
 
 function play(){ a.play().catch(e=>{ if(e.name!=='AbortError') write("It won't start.\nTouch the cover again.") }) }
 function look(){ covers.forEach((c,i)=>c.setAttribute('aria-label',(i===vol&&!a.paused?'Pause':'Play')+' volume '+WORD[i])); body.classList.toggle('hush',a.paused&&!a.ended); stops.forEach(b=>b.textContent=a.paused&&!a.ended?'play':'pause') }
