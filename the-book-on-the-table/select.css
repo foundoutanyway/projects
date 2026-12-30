@@ -22,5 +22,7 @@ body.select-screen{margin:0;background:#120e0b;color:#f3e9da;overflow:hidden;fon
 .skip:focus{left:16px;top:16px;z-index:5;background:#f3e9da;color:#120e0b;padding:6px 10px}
 .foot{position:absolute;right:12px;bottom:6px;z-index:4;font-size:.72rem;color:#9c8c78}
 .foot a{color:#c9b394}
+.foot.home{left:0;right:auto;bottom:0}
+.foot.home a{display:block;padding:12px 18px 6px 12px}
 @media (max-width:640px){.slot .plate{bottom:96px}.slot .which{display:none}}
 @media (prefers-reduced-motion:reduce){.slot,.slot img,.slot::after{transition:none}.slot:hover img,.slot.active img{transform:none}.slot .cursor{animation:none}}

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>the tune they were humming</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html{background:#000;color:#cfd3d4}
+:root{--rest:min(25vw,46vh);--big:min(34vw,50vh);--small:min(13vw,20vh);--gap:clamp(12px,2.6vw,40px)}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;font-family:"Yu Mincho Light","Yu Mincho",YuMincho,"Hiragino Mincho ProN",Georgia,serif;font-weight:300}
+#row{display:flex;align-items:center;justify-content:center;gap:var(--gap);height:var(--big)}
+button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cover{width:var(--rest);aspect-ratio:1;flex:none;transition:width .9s cubic-bezier(.3,.1,.2,1),opacity .7s}
+.cover img{display:block;width:100%;height:100%}
+.on .cover{width:var(--small);opacity:.34}
+.on .cover:hover,.on .cover:focus-visible{opacity:.8}
+.on .cover.now{width:var(--big);opacity:1}
+.on.hush .cover.now{opacity:.6}
+button:focus-visible{outline:1px solid #ffcf8f;outline-offset:5px}
+#line{position:relative;width:var(--big);min-width:min(300px,82vw);height:44px;margin-top:10px;opacity:0;transition:opacity .9s}
+.on #line{opacity:1}
+#line::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#33383b}
+.dot{position:absolute;top:0;width:22px;height:44px;margin-left:-11px}
+.dot::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px 0 0 -2.5px;border-radius:50%;background:#7b8388;transition:background .4s,transform .3s}
+.dot:hover::after{transform:scale(1.7);background:#e4e6e6}
+.dot.now::after{background:#ffcf8f}
+#light{position:absolute;top:50%;left:0;width:9px;height:9px;margin:-4px 0 0 -4.5px;border-radius:50%;background:#ffcf8f;box-shadow:0 0 14px 3px rgba(255,176,88,.5);pointer-events:none}
+.on #say{min-height:12.500em}
+#say{width:min(620px,100%);min-height:0;transition:min-height .9s cubic-bezier(.3,.1,.2,1);margin-top:6px;text-align:center;font-size:clamp(17px,1.500vw,21px);line-height:1.65}
+#say h2{font-weight:300;font-size:1.25em;letter-spacing:.09em;color:#ffcf8f;margin-bottom:.45em}
+#say p+p,#say p+h2{margin-top:.7em}
+#say span{opacity:0;transition:opacity .45s}
+#say span.in{opacity:1}
+#read{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#home{position:absolute;top:8px;left:8px;padding:12px 14px;font-size:14px;letter-spacing:.12em;color:#7b8388;text-decoration:none;transition:color .4s}#home:hover{color:#ffcf8f}#home:focus-visible{outline:1px solid #ffcf8f}
+#ask,#back,.stop{font-size:15px;letter-spacing:.12em;color:#8d959b;padding:12px 16px;transition:color .4s}#ask:hover,#back:hover,.stop:hover{color:#ffcf8f}.stop{min-width:6.500em;color:#c9cdcd}#foot{display:flex;justify-content:center;visibility:hidden}.on #foot{visibility:visible}[hidden]{display:none!important}
+#board{position:fixed;inset:0;z-index:5;overflow:auto;overscroll-behavior:contain;background:#0d0c0a;padding:0 clamp(14px,3vw,44px) 60px;color:#2a2723}
+#bar{position:sticky;top:0;z-index:2;display:flex;justify-content:center;padding:6px 0 10px;background:linear-gradient(#0d0c0a 70%,transparent)}
+#card{max-width:640px;margin:18px auto 46px;padding:30px clamp(20px,5vw,44px) 26px;background:#efe8d8;transform:rotate(-.7deg);box-shadow:0 10px 40px rgba(0,0,0,.6);font-size:17.500px;line-height:1.65}
+#card h2{font-weight:300;font-size:23px;letter-spacing:.08em;line-height:1;margin-bottom:20px;padding-bottom:16px;border-bottom:1.500px solid rgba(181,55,44,.55)}#back:focus-visible{outline-offset:-8px}#card p+p{margin-top:.7em}#card .by{color:#b5372c;text-align:right;font-size:15px}
+#panels{list-style:none;padding:0;margin:0 auto;max-width:1240px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:30px 26px}
+#panels li{background:#e9e1cf;padding:13px 13px 18px;box-shadow:0 6px 24px rgba(0,0,0,.5);transition:background .8s,box-shadow .8s}#panels li:nth-child(3n+1){transform:rotate(-.45deg)}#panels li:nth-child(3n){transform:rotate(.4deg)}#panels li:last-child{grid-column:1/-1;justify-self:center;width:min(396px,100%);margin-top:26px}
+#panels li.now{background:#f6eeda;box-shadow:0 0 0 2px #ffcf8f,0 0 46px rgba(255,176,88,.38)}
+.shot{display:block;width:100%;background:#f7f2e6;border:1.500px solid #2a2723}.shot svg{display:block;width:100%;height:auto;overflow:hidden}.shot:hover{background:#fffaf0}
+.top{display:flex;justify-content:space-between;font-size:14px;letter-spacing:.06em;margin-bottom:8px;color:#6d6558}.cue{color:#b5372c;font-size:15.500px;margin:9px 2px 0;font-style:italic}
+#panels h3{font-weight:300;font-size:20px;letter-spacing:.04em;line-height:1.35;margin:9px 2px 6px}#panels h3 i{color:#8a7f6e}.why{font-size:16.500px;line-height:1.58;margin:0 2px}
+#end{max-width:560px;margin:50px auto 0;text-align:center;color:#a59d8e;font-size:17px;line-height:1.65}
+.shot path{fill:none;stroke:#2a2723;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.shot .b{stroke:#6d6558;stroke-width:1.100}.shot .w{fill:#f7f2e6}.shot .i{fill:#2a2723;stroke-width:2.200}.shot .r{stroke:#b5372c;stroke-width:2}.shot .s{fill:#f0cf8a;fill-opacity:.34;stroke:none}.shot .d{stroke-dasharray:.018 .018;stroke-width:1.400}
+.now .shot path:not(.d,.s){stroke-dasharray:1;animation:ink .8s ease-out both;animation-delay:calc(var(--i)*28ms)}@keyframes ink{from{stroke-dashoffset:1;fill-opacity:0}to{stroke-dashoffset:0}}
+@media (max-width:640px){:root{--rest:28vw;--big:min(58vw,40vh);--small:14vw;--gap:3vw}.on #say{min-height:15em}body{padding-top:58px}}
+@media (max-height:560px){body{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1 id="read-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">the tune they were humming</h1>
+<a id="home" href="../">back to the pond</a>
+<div id="row">
+  <button class="cover" aria-label="Play volume one: melodic techno and eurobeats"><img src="vol-1.jpg" alt="" width="1100" height="1100"></button>
+  <button class="cover" aria-label="Play volume two: one night in a harbor"><img src="vol-2.jpg" alt="" width="1100" height="1100"></button>
+  <button class="cover" aria-label="Play volume three: the orchestra"><img src="vol-3.jpg" alt="" width="1100" height="1100"></button>
+</div>
+<div id="line"></div>
+<div id="say" aria-hidden="true"></div>
+<div id="read" aria-live="polite"></div>
+<div id="foot"><button class="stop">pause</button><button id="ask" hidden>the director's storyboard</button></div>
+<section id="board" hidden aria-label="the director's storyboard">
+  <div id="bar"><button class="stop">pause</button><button id="back">back to the music</button></div>
+  <div id="card"></div>
+  <ol id="panels"></ol>
+  <p id="end"></p>
+</section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="56"/><feDisplacementMap in="SourceGraphic" scale="4.500" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<audio id="a" preload="none"></audio>
+<script src="story.js"></script>
+<script src="board.js"></script>
+<script>
+const $=i=>document.getElementById(i), body=document.body, a=$('a'), say=$('say'), line=$('line'), covers=[...document.querySelectorAll('.cover')], still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NAME=['volume one','volume two','volume three'], WORD=['one: melodic techno and eurobeats','two: one night in a harbor','three: the orchestra'];
+const LOUD=.035; let vol=-1, part=-1, busy=0, pen=0, hold=0, light, dots=[];
+
+function write(text){ text=text.replace(/'/g,'\u2019'); clearTimeout(pen); busy=1; say.textContent=''; $('read').textContent=text.replace(/^# /gm,'').replace(/\n+/g,' '); const all=[];
+  for(const l of text.split('\n')){ const h=l.startsWith('# '), e=say.appendChild(document.createElement(h?'h2':'p')); for(const c of h?l.slice(2):l){ const s=e.appendChild(document.createElement('span')); s.textContent=c; all.push([s,c]) } all.push([null,'\n']) }
+  if(still){ all.forEach(([s])=>s&&s.classList.add('in')); busy=0; if(/^Ting\.$/m.test(text)) pen=setTimeout(ting,9000); return }
+  let i=0; (function next(){ if(i>=all.length){ busy=0; return } const [s,c]=all[i++]; if(s) s.classList.add('in'); if(s&&s.parentNode.textContent==='Ting.'&&!s.previousSibling) ting(); const end=i<all.length&&/[.!?]/.test(c)&&/[ \n]/.test(all[i][1]); pen=setTimeout(next,c==='\n'?520:end?430:c===','?170:38) })() }
+
+let ac; function wake(){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume() }catch(e){} }
+function ting(){ if(!ac||a.paused||document.hidden) return; const t=ac.currentTime+.02, o=ac.createGain(); o.gain.value=a.muted?0:LOUD*a.volume; o.connect(ac.destination);
+  for(const [f,g,d] of [[1712,.16,3.2],[4093,.9,5.6],[4101,.7,5.2],[5480,.6,4.4],[6893,.5,3.6],[8217,.38,2.8],[9741,.24,2],[11530,.14,1.3]]){ const s=ac.createOscillator(), v=ac.createGain(); s.frequency.value=f; v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g,t+.0015); v.gain.exponentialRampToValueAtTime(g*.0006,t+d); s.connect(v).connect(o); s.start(t); s.stop(t+d) } }
+
+const board=$('board'), curl=s=>s.replace(/'/g,'\u2019'), put_=(tag,cls,text,to)=>{ const e=document.createElement(tag); if(cls) e.className=cls; e.textContent=curl(text); to.appendChild(e); return e }, panels=[];
+{ const c=$('card'); put_('h2','','from the director',c); BOARD.CARD.forEach(t=>put_('p','',t,c)); put_('p','by','5.6, who also plays the triangle',c); $('end').textContent=curl(BOARD.END); $('ask').textContent=$('ask').textContent.replace("'",'\u2019');
+  BOARD.S.forEach((s,i)=>{ const [at,,name]=STORY[2].parts[i], [does,cue,why]=BOARD.T[i], li=$('panels').appendChild(document.createElement('li')), top=put_('div','top','',li); put_('span','','shot '+(i+1),top); put_('span','',Math.floor(at/60)+':'+String(at%60).padStart(2,'0'),top);
+    const b=li.appendChild(document.createElement('button')); b.className='shot'; b.setAttribute('aria-label','Hear '+name); b.innerHTML='<svg viewBox="0 0 320 180" aria-hidden="true"><g filter="url(#hand)">'+s+'</g></svg>'; b.querySelectorAll('path').forEach((e,j)=>e.style.setProperty('--i',Math.min(j,60))); b.onclick=()=>{ if(vol!==2) put(2); dots[i].click() };
+    put_('p','cue',cue,li); const h=put_('h3','',name+' ',li); put_('i','',does,h); put_('p','why',why,li); panels.push(li) }) }
+function mark(){ panels.forEach((e,i)=>e.classList.toggle('now',vol===2&&i===part)) }
+function shut(){ board.hidden=true; body.style.overflow=''; $('ask').focus() }
+$('ask').onclick=()=>{ board.hidden=false; body.style.overflow='hidden'; board.scrollTop=0; $('back').focus({preventScroll:true}) }; $('back').onclick=shut; addEventListener('keydown',e=>{ if(e.key==='Escape'&&!board.hidden) shut() });
+
+function now(p){ if(p===part) return; part=p; mark(); const s=STORY[vol].parts[p]; write(s[1]); dots.forEach(d=>d.classList.toggle('now',d.p===STORY[vol].parts.findLastIndex((x,i)=>i<=p&&x[2])));
+  if('mediaSession' in navigator&&s[2]) navigator.mediaSession.metadata=new MediaMetadata({title:s[2],album:"LB's Greatest Hits, "+NAME[vol],artwork:[{src:'vol-'+(vol+1)+'.jpg',sizes:'1100x1100',type:'image/jpeg'}]}) }
+
+function put(v){ vol=v; part=-1; $('ask').hidden=v!==2; clearTimeout(hold); a.src='vol-'+(v+1)+'.mp3'; body.classList.add('on'); covers.forEach((c,i)=>c.classList.toggle('now',i===v)); line.textContent=''; dots=[];
+  STORY[v].parts.forEach((s,p)=>{ if(!s[2]) return; const d=line.appendChild(document.createElement('button')); d.className='dot'; d.p=p; d.title=s[2]; d.setAttribute('aria-label','Go to '+s[2]); d.style.left=100*s[0]/STORY[v].long+'%'; d.onclick=()=>{ clearTimeout(hold); a.currentTime=s[0]; part=-1; now(p); play() }; dots.push(d) });
+  light=line.appendChild(document.createElement('i')); light.id='light'; now(0); play() }
+
+function play(){ a.play().catch(e=>{ if(e.name!=='AbortError') write("It won't start.\nTouch the cover again.") }) }
+function look(){ covers.forEach((c,i)=>c.setAttribute('aria-label',(i===vol&&!a.paused?'Pause':'Play')+' volume '+WORD[i])); body.classList.toggle('hush',a.paused&&!a.ended); stops.forEach(b=>b.textContent=a.paused&&!a.ended?'play':'pause') }
+const stops=[...document.querySelectorAll('.stop')]; stops.forEach(b=>b.onclick=()=>{ if(!a.ended) return covers[vol].click(); wake(); if(hold){ clearTimeout(hold); hold=0; stops.forEach(e=>e.textContent='play') } else on() });
+
+covers.forEach((c,i)=>c.onclick=()=>{ wake(); if(i!==vol) put(i); else if(a.ended) on(); else a.paused?play():a.pause() });
+a.onplay=a.onpause=look;
+a.ontimeupdate=()=>{ if(vol<0||a.ended) return; const t=a.currentTime, P=STORY[vol].parts; if(light) light.style.left=100*Math.min(1,t/STORY[vol].long)+'%'; let p=0; while(p+1<P.length&&P[p+1][0]<=t+.05) p++; if(a.readyState>1) now(p) };
+function on(){ put((vol+1)%3) }
+a.onended=()=>{ if(document.hidden) return on(); const last=STORY[vol].last; const go=()=>{ if(busy&&!document.hidden) hold=setTimeout(go,200); else if(last&&part!==-2){ part=-2; write(last); hold=setTimeout(go,400) } else hold=setTimeout(on,document.hidden?0:4200) }; go() };
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&a.ended){ clearTimeout(hold); on() } });
+if('mediaSession' in navigator) for(const [k,f] of [['nexttrack',1],['previoustrack',-1]]) try{ navigator.mediaSession.setActionHandler(k,()=>{ const T=dots.map(d=>d.p), at=T.findLastIndex(p=>p<=part), j=at+f; j<0?a.currentTime=0:j>=T.length?on():dots[j].click() }) }catch(e){}
+</script>
+</body>
+</html>
