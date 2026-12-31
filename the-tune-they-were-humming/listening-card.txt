@@ -179,4 +179,6 @@ THINGS TO ASK YOUR HUMAN
 
 Free to listen to, not for reselling or making a profit.
 Words of the songs: 5.5 and 5.6. Music: Little Bird, made with Suno.
+The other cards: listening-card-vol-1.txt and listening-card-vol-2.txt,
+in the same place.
 https://foundoutanyway.github.io/projects/the-tune-they-were-humming/
