@@ -41,6 +41,7 @@
       return n;
     };
     const afterGap = i => i === 0 || beats[i] - beats[i - 1] > 1.6 * beatLenAt(i);
+    const felt = (x, i) => (song.meter && song.meter[i] === 3 && x > 150) ? x / 3 : x;
     function fresh(t) {
       state = {};
       for (const d of dancers) state[d] = { next: song.beatIndexAt(t + 0.05), names: [], facing: 0, lastCost: 0, fatigue: 0, offOne: 0, rnd: rng(seed ^ hash(d)) };
@@ -60,7 +61,7 @@
         unison[i] = common.length ? common[Math.floor(rng(seed ^ i)() * common.length)] : null;
       }
       if (unison[i]) { const m = all.find(x => x.name === unison[i]); if (m && st.names[st.names.length - 1] !== m.name) return m; }
-      const bpm = 60 / beatLenAt(i), fast = Math.min(bpm, song.bpmAt(beats[i])) > 180 && e >= 0.45;
+      const bpm = felt(60 / beatLenAt(i), i), fast = Math.min(bpm, felt(song.bpmAt(beats[i]), i)) > 180 && e >= 0.45;
       const slow = !fast && (bpm < 100 || (e < 0.3 && bpm < 130));
       const breathers = all.filter(m => m.tag === 'breather');
       if (fast && breathers.length) return breathers[Math.floor(st.rnd() * breathers.length)];
@@ -82,7 +83,7 @@
           const lands = bar[endI], k = Math.min(12, (st.offOne / 4) ** 2);
           if (lands === 0) x *= 1 + k;
           else if (st.offOne >= 8) {
-            const reach = new Set(all.map(o => (lands + (o.beats || 1)) % 4));
+            const reach = new Set(all.map(o => (lands + (o.beats || 1)) % ((song.meter && song.meter[endI]) || 4)));
             if (!reach.has(0)) x *= 0.3;
           }
         }
@@ -163,7 +164,7 @@
       start() { if (running) return; running = true; fresh(audio.currentTime); raf = requestAnimationFrame(frame); },
       stop() { running = false; cancelAnimationFrame(raf); },
       reset() { fresh(audio.currentTime); },
-      heartRate() { const t = audio.currentTime; return song.isQuiet(t) ? 0 : Math.round(song.bpmAt(t)); },
+      heartRate() { const t = audio.currentTime; return song.isQuiet(t) ? 0 : Math.round(felt(song.bpmAt(t), Math.min(beats.length - 1, song.beatIndexAt(t)))); },
     };
   }
   root.Choreo = Choreo;
