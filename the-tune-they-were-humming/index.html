@@ -74,12 +74,19 @@ button:focus-visible{outline:1px solid #ffcf8f;outline-offset:5px}
 @media (max-width:640px){#grid{gap:24px 12px}#grid.many .pic{flex-basis:calc(50% - 6px)}.pic b{font-size:16px}.pic i{font-size:14px}}
 @media (max-width:640px){:root{--rest:28vw;--big:min(58vw,40vh);--small:14vw;--gap:3vw}.on #say{min-height:15em}body{padding-top:58px}}
 @media (max-height:560px){body{justify-content:flex-start}}
+#dj{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:8px 16px;font-size:24px;line-height:1.3;font-weight:600;letter-spacing:.09em;white-space:nowrap;text-decoration:none;color:#ffe066;transition:filter .4s}#dj:hover{filter:brightness(1.25)}#dj:focus-visible{outline:1px solid #ffcf8f}
+#dj span{display:inline-block;transform-origin:50% 85%;text-shadow:0 0 16px color-mix(in srgb,currentColor 50%,transparent);animation:rainbow 7s linear infinite,sway 4.400s ease-in-out infinite;animation-delay:calc(var(--i)*-.318s),calc(var(--i)*-.2s)}#dj.live span{animation:rainbow 7s linear infinite;animation-delay:calc(var(--i)*-.318s)}
+@keyframes rainbow{0%,100%{color:#ff6b6b}14%{color:#ffa94d}28%{color:#ffe066}43%{color:#69db7c}57%{color:#4dd4f0}71%{color:#748ffc}86%{color:#da77f2}}@keyframes sway{0%,100%{transform:translateY(1.500px)}50%{transform:translateY(-2.500px)}}
+#dj i{position:absolute;width:11px;height:11px;margin:-5px;background:#fff3d6;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);opacity:0;pointer-events:none;animation:twinkle 5.200s ease-in-out infinite}@keyframes twinkle{0%,55%,100%{opacity:0;transform:scale(.3) rotate(0)}27%{opacity:.9;transform:scale(1) rotate(40deg)}}
+@media (prefers-reduced-motion:reduce){#dj span{animation:rainbow 7s linear infinite paused;animation-delay:calc(var(--i)*-.318s)}#dj i{animation:none}}
+@media (min-width:641px){body{padding-top:68px}}@media (max-width:640px){#dj{top:48px}body{padding-top:108px}}@media (max-width:640px) and (pointer:coarse){#dj{display:none}body{padding-top:58px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <h1 id="read-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">the tune they were humming</h1>
 <a id="home" href="../">back to the pond</a>
+<a id="dj" href="../choose-your-dancer/">dj pidgey in the house</a>
 <div id="row">
   <button class="cover" aria-label="Play volume one: melodic techno and eurobeats"><img src="vol-1.jpg" alt="" width="1100" height="1100"></button>
   <button class="cover" aria-label="Play volume two: one night in a harbor"><img src="vol-2.jpg" alt="" width="1100" height="1100"></button>
@@ -180,5 +187,6 @@ a.onended=()=>{ if(document.hidden) return on(); const last=STORY[vol].last; con
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&a.ended){ clearTimeout(hold); on() } });
 if('mediaSession' in navigator) for(const [k,f] of [['nexttrack',1],['previoustrack',-1]]) try{ navigator.mediaSession.setActionHandler(k,()=>{ const T=dots.map(d=>d.p), at=T.findLastIndex(p=>p<=part), j=at+f; j<0?a.currentTime=0:j>=T.length?on():dots[j].click() }) }catch(e){}
 </script>
+<script src="dj.js"></script>
 </body>
 </html>

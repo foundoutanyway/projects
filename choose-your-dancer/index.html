@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>choose your dancer</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #05070a; overflow: hidden; font: 15px/1.5 "Century Gothic", "Questrial", system-ui, sans-serif; color: #dfe7ee; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; } canvas:active { cursor: grabbing; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 22px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; pointer-events: none; }
+  button { pointer-events: auto; background: rgba(5, 7, 10, .55); color: #f0f6fb; border: 1px solid rgba(223, 231, 238, .4); border-radius: 99px; padding: 9px 22px; font: inherit; letter-spacing: .06em; cursor: pointer; }
+  button:hover, button:focus-visible { background: rgba(223, 231, 238, .16); outline: none; border-color: #fff; } button[disabled] { opacity: .4; cursor: default; } button.on { border-color: #fff; background: rgba(223, 231, 238, .2); }
+  input[type=range] { pointer-events: auto; width: min(560px, 80vw); accent-color: #dfe7ee; } #line { flex-basis: 100%; display: flex; gap: 12px; justify-content: center; align-items: center; } #line span { min-width: 4.2em; font-size: 13px; font-variant-numeric: tabular-nums; opacity: .85; text-shadow: 0 1px 6px #05070a; } #sofar { text-align: right; } #line input { min-width: 0; }
+  #who { position: fixed; top: 58px; left: 0; right: 0; display: flex; gap: 12px; justify-content: center; pointer-events: none; } #who button { padding: 7px 18px; }
+  #kit { position: fixed; top: 108px; left: 0; right: 0; display: flex; gap: 10px; justify-content: center; pointer-events: none; } #kit[hidden] { display: none; } #kit button { padding: 4px 14px; font-size: 13px; opacity: .8; }
+  #heart { position: fixed; top: 148px; left: 0; right: 0; text-align: center; font-size: 13px; letter-spacing: .05em; opacity: .62; pointer-events: none; text-shadow: 0 1px 6px #05070a; } #heart[hidden] { display: none; }
+  #party { position: fixed; left: 12px; right: 12px; bottom: 122px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; pointer-events: none; } #party[hidden] { display: none; } #party button { padding: 5px 13px; font-size: 13px; }
+  #who, #kit, #heart, #party, #ask, #bar, #live { transition: opacity .7s; } body.rolling #who, body.rolling #kit, body.rolling #heart, body.rolling #party, body.rolling #ask, body.rolling #bar { opacity: 0; } body.rolling { cursor: none; } body.rolling canvas { cursor: none; } body.rolling button { pointer-events: none; }
+  #live { position: fixed; left: 20px; bottom: 18px; font-size: 13px; letter-spacing: .05em; opacity: .75; pointer-events: none; text-shadow: 0 1px 6px #05070a; } #live[hidden] { display: none; } #live::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e0362c; margin-right: 8px; }
+  #ask { position: fixed; left: 18px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; pointer-events: none; } #ask[hidden] { display: none; } #ask button { padding: 5px 13px; font-size: 13px; } #ask button[hidden] { display: none; }
+  @media (max-width: 760px) { #party { bottom: 176px; } #ask { left: 12px; right: 12px; top: 176px; transform: none; flex-direction: row; flex-wrap: wrap; justify-content: center; } }
+  #what { position: fixed; top: 20px; left: 16px; right: 16px; text-align: center; opacity: .8; letter-spacing: .05em; pointer-events: none; text-shadow: 0 1px 6px #05070a; transition: opacity 1.2s; } #what.line { top: 15%; font-size: clamp(19px, 2.6vw, 30px); opacity: 1; letter-spacing: .03em; }
+  @media (max-width: 760px) { #home:not([hidden]) ~ #what:not(.line) { left: 160px; } }
+  #home { position: fixed; top: 8px; left: 8px; z-index: 1; padding: 12px 14px; font-size: 14px; letter-spacing: .05em; color: #c3ced8; text-decoration: none; text-shadow: 0 1px 6px #05070a; transition: color .4s, opacity .7s; } #home:hover { color: #fff; } #home:focus-visible { outline: 1px solid #fff; } #home[hidden] { display: none; } body.rolling #home { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A dancer in silhouette on a lit stage"></canvas>
+<a id="home" href="../the-tune-they-were-humming/" hidden>back to the albums</a>
+<div id="what" role="status">pick a volume, and press play</div>
+<div id="who" role="group" aria-label="choose your dancer"><button data-who="pidgey" class="on">pidgey</button><button data-who="julian">julian</button><button data-who="vex">vex</button></div>
+<div id="kit" role="group" aria-label="what he brought"><button data-w="dj" class="on">dj</button><button data-w="decks" class="on">decks</button><button data-w="disco" class="on">disco</button><button data-w="briefcase" class="on">briefcase</button><button data-w="baton">baton</button><button data-w="suit">suit</button></div>
+<div id="live" aria-hidden="true" hidden></div>
+<div id="heart" aria-hidden="true"></div>
+<div id="party" role="group" aria-label="things to throw"></div>
+<div id="ask" role="group" aria-label="things to ask him for"></div>
+<div id="bar"><div id="line"><span id="sofar"></span><input id="at" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Where in the song" hidden><span id="whole"></span></div>
+<button data-src="vol-1.mp3" data-from="60">vol. 1</button><button data-src="vol-2.mp3" data-from="0">vol. 2</button><button data-src="vol-3.mp3" data-from="0">vol. 3</button><button id="go" disabled>play</button><button id="studio" aria-pressed="false">camera crew</button><button id="steady" aria-pressed="false">hold the camera</button></div>
+<audio id="a" preload="metadata"></audio>
+<script src="stage.js"></script><script src="pidgey.js"></script><script src="party.js"></script><script src="camera.js"></script><script src="heard.js"></script><script src="choreo.js"></script>
+<script>
+const $ = id => document.getElementById(id), cv = $('c'), cx = cv.getContext('2d'), a = $('a'); let w, h, song = null, choreo = null, busy = false;
+let sharp = 1; const size = () => { const k = Stage.graphics() ? Math.max(1, Math.min(2, Math.max(1.5, devicePixelRatio || 1)) * sharp) : 1; w = innerWidth; h = innerHeight; cv.width = w * k; cv.height = h * k; cx.setTransform(k, 0, 0, k, 0, 0); }; addEventListener('resize', () => { const was = w * h; size(); if (!was && !AWAY[who]) Object.assign(Stage.cam, HOMES[who]()); }); size();
+const fit = () => Math.min(1.5, Math.max(1, .95 / (w / h || 1))), HOMES = { pidgey: () => Stage.puppets.pidgey.conducting ? { dist: (Stage.puppets.pidgey.turned ? 5 : 4.4) * fit(), y: Stage.puppets.pidgey.turned ? .7 : .62, pitch: Stage.puppets.pidgey.turned ? 11 : 8, x: Stage.puppets.pidgey.turned ? 0 : -.06 } : { dist: 4.3 * fit(), y: .74, pitch: 8, x: .16 } };
+Stage.enter('pidgey'); Stage.hold(cv); Object.assign(Stage.cam, HOMES.pidgey()); Stage.puppets.pidgey.wear.dj = Stage.puppets.pidgey.wear.decks = Stage.puppets.pidgey.wear.disco = true;
+let gone = 0, noted = 0;
+const AWAY = { julian: { left: 'note', lines: ['julian left a note.', 'he is not back.'], note: () => { const m = gone ? (performance.now() - gone) / 60000 : 0, L = [['be back', 'in a minute'], ['be back', 'in two minutes'], ['be back', 'in five minutes'], ["he's in", 'aisle nine']]; return L.slice(0, m >= 8 ? 4 : m >= 3 ? 3 : m >= 1 ? 2 : 1); }, see: { dist: 1, y: .1, pitch: 8, x: 0, yaw: -4 } }, vex: { left: 'glasses', lines: ['vex could not be found. he refused to dance.', 'still no.', "he's heard you.", "it's getting cold in here.", 'still no.'], see: { dist: .62, y: .03, pitch: 9, x: 0 } } }, asked = { julian: 0, vex: 0 }, excuse = () => say(AWAY[who].lines[Math.min(asked[who], AWAY[who].lines.length) - 1], true);
+let who = 'pidgey'; const cast = () => AWAY[who] ? [] : [who], say = (s, stay) => { $('what').textContent = s; $('what').classList.toggle('line', !!AWAY[who]); $('what').style.opacity = stay || a.paused ? 1 : 0; };
+function call() { if (choreo) choreo.stop(); choreo = null; if (!song || busy) return; choreo = Choreo({ audio: a, song, stage: Stage, dancers: cast() }); choreo.start(); }
+function choose(n) {
+  for (const b of document.querySelectorAll('[data-who]')) b.classList.toggle('on', b.dataset.who === n); $('kit').hidden = $('ask').hidden = $('party').hidden = $('heart').hidden = !!AWAY[n];
+  Stage.chill(n === 'vex' ? Math.min(1, asked.vex / 4) : 0); if (n === 'vex' && asked.vex >= 4) Stage.dark(song && song.bpmAt ? 60 / (song.bpmAt(a.currentTime) || 120) : .5);
+  if (AWAY[n]) { Stage.cam.z = 0; document.body.classList.remove('rolling'); asked[n]++; if (who !== n) { if (!AWAY[who]) Stage.leave(who); if (n === 'julian') { if (!gone) gone = performance.now(); noted = 0; } Stage.leaveBehind(AWAY[n].left, AWAY[n].note && AWAY[n].note()); who = n; call(); Stage.goTo(AWAY[n].see, 5); } excuse(); return; }
+  if (who === n) return; if (who === 'vex' && asked.vex >= 4) { const W = Stage.puppets.pidgey.wear, was = W.disco; W.disco = false; setTimeout(() => { W.disco = was; }, 620); asked.vex = 0; } Stage.leaveBehind(null); who = n; Stage.enter(n); call(); Stage.goTo(HOMES[n](), 1.6); potter(); say(song ? 'drag to walk round him, scroll to come closer' : "pick a volume, and press play");
+}
+let stuck = 0; const off = () => a.paused || stuck > .25;
+function potter() { if (off() && !AWAY[who]) Stage.rest(smooth + .1, smooth + 900, .3); }
+for (const b of document.querySelectorAll('[data-who]')) b.onclick = () => choose(b.dataset.who);
+const PIDGEY = Stage.puppets.pidgey, HIS = ['tea', 'tissues', 'grand finale'], ASK = ['tea', 'tissues', 'grand finale', 'stage dive', "vex's glasses", 'backup pigeons'], lit = () => { for (const b of document.querySelectorAll('[data-w]')) b.classList.toggle('on', PIDGEY.wear[b.dataset.w]); for (const b of document.querySelectorAll('#ask button')) if (HIS.includes(b.textContent)) b.hidden = !PIDGEY.conducting; else if (b.textContent === 'backup pigeons') b.classList.toggle('on', !!PIDGEY.backup); PIDGEY.sort(); };
+for (const b of document.querySelectorAll('[data-w]')) b.onclick = () => { if (b.dataset.w === 'baton') conduct(!PIDGEY.conducting); else PIDGEY.wear[b.dataset.w] = !PIDGEY.wear[b.dataset.w]; lit(); };
+let packed = null, hadCrew = false; function conduct(on) { if (PIDGEY.conducting === on) return; PIDGEY.conducting = on; lit(); if (!AWAY[who] && !steady && !Director.on) Stage.goTo({ ...HOMES.pidgey(), ...(on ? { yaw: Math.round(Stage.cam.yaw / 360) * 360 } : {}) }, 1.6); if (busy) return; if (choreo) choreo.reset(); else Stage.reset(); setTimeout(potter, 60); }
+function dress(src) { const W = PIDGEY.wear, three = src === 'vol-3.mp3'; if (three && !packed) { hadCrew = PIDGEY.backup; PIDGEY.backup = true; packed = { dj: W.dj, decks: W.decks, disco: W.disco }; W.dj = W.decks = W.disco = false; } else if (!three && packed) { Object.assign(W, packed); packed = null; PIDGEY.backup = hadCrew; } Party.egg(); conduct(three); lit(); }
+let end = 0; const lastNote = s => { for (let t = s.duration; t > 30; t -= .1) if (s.energyAt(t) > .1) return t + .25; return 0; };
+PIDGEY.beat = t => { if (!song || off() || song.isQuiet(t)) return null; const B = song.beats, i = song.beatIndexAt(t); return i > 0 && i < B.length ? i - 1 + (t - B[i - 1]) / (B[i] - B[i - 1]) : null; };
+PIDGEY.hear = t => song && !off() && !a.ended ? song.energyAt(t) : null;
+PIDGEY.settle = t => { if (!PIDGEY.conducting || Party.bowing) return; if (off()) { Stage.rest(t, t + 900, .3); return; } const q = song && song.quiet.find(q => q[0] <= t && q[1] > t + 3); if (q) Stage.rest(t, q[1], .4); };
+const SITE = location.pathname.includes('/choose-your-dancer/'), ALBUMS = SITE ? '../the-tune-they-were-humming/' : ''; $('home').hidden = !SITE;
+async function load(src, from, b) {
+  if (busy) return; busy = true; if (choreo) choreo.stop(); choreo = null; a.pause(); dress(src); $('go').disabled = true; Stage.follow(null); Stage.reset(); setTimeout(potter, 60); $('what').style.opacity = 1; $('what').classList.remove('line'); for (const x of document.querySelectorAll('[data-src]')) x.classList.toggle('on', x === b);
+  try { $('what').textContent = 'one moment...'; const r = await fetch('heard/' + src.replace('.mp3', '.json')); if (!r.ok) throw Error(r.status); song = Heard.read(await r.json()); }
+  catch (e) { $('what').textContent = "he's lost his notes for that one. try it again?"; busy = false; return; }
+  a.src = ALBUMS + src; a.addEventListener('loadedmetadata', () => { a.currentTime = from; if (Math.abs(a.duration - song.duration) > 1) console.warn('heard/ was written for another take of ' + src); }, { once: true }); Stage.follow(song.beats); end = lastNote(song); $('go').disabled = false; $('at').hidden = false; busy = false; Stage.reset(); call(); setTimeout(potter, 60); if (AWAY[who]) excuse(); else say('drag to walk round him, scroll to come closer');
+}
+for (const b of document.querySelectorAll('[data-src]')) b.onclick = () => load(b.dataset.src, +b.dataset.from, b);
+let last = performance.now() / 1000, smooth = last, still = true; function now() {
+  const p = performance.now() / 1000, d = p - last; last = p; const was = stuck; stuck = !a.paused && a.readyState < 3 ? stuck + Math.min(.1, d) : 0; if (stuck > 1 && was <= 1) say("one moment, the music's catching up", true); if (!stuck && was > 1) say('');
+  if (off()) { if (!still) { still = true; Stage.rest(smooth + .5, smooth + 900, .3); } return smooth += Math.min(.1, d); } if (stuck) return smooth;
+  const c = a.currentTime; if (still) { still = false; smooth = c; if (choreo) choreo.reset(); return c; } smooth += d; if (Math.abs(smooth - c) > .08) smooth = c; else smooth += (c - smooth) * .05; return smooth; }
+function next(t) { if (song && !off()) { const B = song.beats; let i = Math.max(0, song.beatIndexAt(t)); while (i < B.length && B[i] < t) i++; if (i < B.length - 9 && B[i] - t < 1.2) { const L = (B[i + 8] - B[i]) / 8; if (L < 1) return { at: B[i], len: L }; } } return { at: t + .1, len: .48 }; }
+for (const n of Party.names) { const b = document.createElement('button'); b.textContent = n; b.hidden = HIS.includes(n); b.onclick = () => Party.do(n); $(ASK.includes(n) ? 'ask' : 'party').append(b); }
+for (const n of Party.switches) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => b.classList.toggle('on', Party.flip(n)); $(ASK.includes(n) ? 'ask' : 'party').append(b); }
+potter(); let before = performance.now(), held = false, seat = 0;
+let called = null, calledAt = 0, beatsNow = 0, looked = 0; function captions(T, n) {
+  if (AWAY[who]) { if (who === 'julian' && n - looked > 1000) { looked = n; const L = AWAY.julian.note(); if (L.length !== noted) { noted = L.length; Stage.leaveBehind('note', L); } } return; }
+  const d = Stage.dancers.pidgey, L = d && d.list.filter(q => q.start <= T + .05).pop(); if (L && L !== called) { called = L; if (!a.paused && L.mv.size !== undefined && L.mv.name !== 'standing') { calledAt = n; $('what').textContent = L.mv.name; $('what').style.opacity = .85; } } if (!a.paused && calledAt && n - calledAt > 1700) { calledAt = 0; $('what').style.opacity = 0; }
+  if (n - looked > 250) { looked = n; const b = song && !a.paused && (choreo && choreo.heartRate ? choreo.heartRate() : song.bpmAt(a.currentTime)); beatsNow = b ? (beatsNow ? beatsNow + (b - beatsNow) * .3 : b) : 0; const full = Stage.full('pidgey'); $('heart').textContent = "pidgey's heart rate: " + (b ? Math.round(beatsNow) : 'resting') + (full > .55 ? ', and very full' : '') + (Stage.graphics() ? '' : ". this browser's graphics are off, so he's a bit flat"); }
+}
+let prior = 0, gaps = [], every = 1, turn = 0, slow = 0, tried = 0; function pace(n) {
+  const d = n - prior; prior = n; if (d > 1 && d < 200) gaps.push(d);
+  if (gaps.length > 40) { gaps.sort((x, y) => x - y); const g = gaps[20]; gaps = []; every = Math.max(1, Math.floor(17.5 / g));
+    if (tried > 0 && g > tried * .92) { sharp /= .8; tried = -1; size(); } else if (tried >= 0) { tried = 0; slow = g > 23 ? slow + 1 : 0; if (slow > 2 && sharp > .5 && Stage.graphics()) { slow = 0; tried = g; sharp *= .8; size(); } } }
+  const rest = a.paused && n - stirred > 6000 && !Director.on ? 2 : 1; if (++turn < every * rest) return false; turn = 0; return true; }
+function frame(n) { requestAnimationFrame(frame); if (!pace(n)) return; const T = now(), dt = Math.min(.1, (n - before) / 1000); before = n; $('live').hidden = !Director.on || !!AWAY[who]; if (Director.on && !AWAY[who]) { Director.tick(T, dt, { playing: !a.paused, loud: PIDGEY.hear(a.currentTime), downbeat }); const s = Director.shot; $('live').textContent = s ? 'camera ' + s.cam + ', ' + s.name : 'you'; document.body.classList.toggle('rolling', !a.paused && n - stirred > 3200); } else if (!a.paused && !steady && n - (Stage.cam.held || -1e9) > 4000) Stage.cam.yaw += PIDGEY.conducting && !AWAY[who] ? (16 * Math.sin((seat += dt) * .16) - ((Stage.cam.yaw + 180) % 360 + 360) % 360 + 180) * Math.min(1, dt * .7) : dt * 3; const loud = PIDGEY.hear(a.currentTime); PIDGEY.swell += ((loud == null ? .25 : loud) - PIDGEY.swell) * Math.min(1, dt / .3); if (!off() && !AWAY[who]) { if (end && PIDGEY.conducting && !Party.bowing && T > end - PIDGEY.cutAt && T < end - 1) Party.finale(end - PIDGEY.cutAt); if (!Party.bowing) PIDGEY.carryOn(T); } if (!AWAY[who]) Stage.chill(PIDGEY.cool * .9); Party.tick(T, next); captions(T, n); if (w > 1 && h > 1) Stage.draw(cx, w, h, T); if (!held && a.duration) $('at').value = a.currentTime / a.duration; clock(); }
+let stirred = 0; for (const e of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'focusin']) addEventListener(e, () => { stirred = performance.now(); document.body.classList.remove('rolling'); }, { passive: true });
+function crew(on) { Director.on = on; $('studio').classList.toggle('on', on); $('studio').setAttribute('aria-pressed', on); $('live').hidden = !on; if (on && steady) $('steady').click(); if (!on) { document.body.classList.remove('rolling'); if (!AWAY[who]) Stage.goTo({ yaw: Math.round(Stage.cam.yaw / 360) * 360, z: 0, ...HOMES.pidgey() }, 1.6); } } $('studio').onclick = () => crew(!Director.on);
+const downbeat = t => { if (!song) return t; const B = song.beats; let i = Math.max(0, song.beatIndexAt(t)); while (i < B.length && B[i] < t) i++; for (let j = i; j < B.length && B[j] < t + 2.6; j++) if (song.bar[j] === 0) return B[j]; return i < B.length && B[i] < t + 1 ? B[i] : t; };
+let steady = false; $('steady').onclick = () => { steady = !steady; if (steady && Director.on) crew(false); $('steady').classList.toggle('on', steady); $('steady').setAttribute('aria-pressed', steady); };
+const mmss = t => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + s : m + ':' + s; }; let shownAt = ''; function clock() { const on = a.duration > 0 && !$('at').hidden, x = on ? mmss(held ? $('at').value * a.duration : a.currentTime) + '|' + mmss(a.duration) : '|'; if (x === shownAt) return; shownAt = x; [$('sofar').textContent, $('whole').textContent] = x.split('|'); }
+$('at').oninput = () => { held = true; }; $('at').onchange = () => { a.currentTime = $('at').value * a.duration; held = false; if (a.paused) setTimeout(potter, 200); };
+$('go').onclick = () => { if (a.paused) a.play(); else a.pause(); }; a.onplay = () => { $('go').textContent = 'pause'; if (!AWAY[who]) $('what').style.opacity = 0; }; a.onpause = () => { calledAt = 0;  $('go').textContent = 'play'; };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
